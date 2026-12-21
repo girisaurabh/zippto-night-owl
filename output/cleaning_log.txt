@@ -1,0 +1,10 @@
+=== M1: DATA QUALITY & CLEANING LOG ===
+Raw rows loaded: 340,249
+UTC timestamps converted to IST: 102,224
+City spellings standardized: 102,359
+Duplicate (order_id, status) rows removed: 3,702
+Test orders (is_test=True) removed: 900
+Cancelled orders excluded from delivered base: 8,661
+Refund rows linked (stripped '-R' suffix): 10,005
+Final cleaned DELIVERED orders (16 weeks): 316,981
+Delivered orders since launch (>= 2026-09-28 IST): 173,726
