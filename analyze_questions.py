@@ -123,24 +123,38 @@ weekly_exp.to_csv(os.path.join(OUTPUT_DIR, "experiment_weekly.csv"), index=False
 
 # --- Save answers.md ---
 q2_str = ", ".join([f"{c}: ₹{v:,.2f}" for c, v in q2_city.items()])
-md = f"""# Zippto Night Owl — Answers to the 12 Business Questions
+city_table = city_ue.to_string(index=False)
+weekly_table = weekly_exp.round(4).to_string(index=False)
+BT = "`" * 3
 
-All metrics computed on cleaned, delivered orders (`output/cleaned_delivered_orders.csv`) using IST timestamps.
-**Since launch:** `created_at_ist >= 2026-09-28 00:00:00` ({n_nights} nights, 16 night-enabled stores).
+md = (
+    "# Zippto Night Owl — Answers to the 12 Business Questions\n\n"
+    "All metrics computed on cleaned, delivered orders (`output/cleaned_delivered_orders.csv`) using IST timestamps.\n"
+    f"**Since launch:** `created_at_ist >= 2026-09-28 00:00:00` ({n_nights} nights, 16 night-enabled stores).\n\n"
+    "| # | Question | Answer |\n"
+    "|---|---|---|\n"
+    f"| 1 | Delivered orders after cleaning (all 16 weeks) | **{q1_delivered:,}** |\n"
+    f"| 2 | Net GMV by city since launch (ranked) | {q2_str} |\n"
+    f"| 3 | Night order share since launch (%) | **{q3_night_share:.2f}%** ({n_night:,} / {n_total:,}) |\n"
+    f"| 4 | AOV (GMV) — Night vs Day | Night: **₹{q4_night_aov:,.2f}** \\| Day: **₹{q4_day_aov:,.2f}** |\n"
+    f"| 5 | On-time % — Night vs Day | Night: **{q5_night_ontime:.2f}%** \\| Day: **{q5_day_ontime:.2f}%** |\n"
+    f"| 6 | Contribution margin/order — Night vs Day | Night: **₹{q6_night_cm:,.2f}** \\| Day: **₹{q6_day_cm:,.2f}** |\n"
+    f"| 7 | City with most negative CM per night order | **{city_ue.iloc[0]['city']} (₹{city_ue.iloc[0]['cm_per_order']:,.2f}/order)** |\n"
+    f"| 8 | Night repeat rate (≥2 night orders) | **{q8_repeat_rate:.2f}%** ({int((night_cust_counts >= 2).sum()):,} / {len(night_cust_counts):,}) |\n"
+    f"| 9 | Refund rate (refunded GMV / GMV) | Night: **{q9_night_refund:.2f}%** \\| Day: **{q9_day_refund:.2f}%** |\n"
+    f"| 10 | Duplicate order rows removed | **{q10_dups_removed:,}** |\n"
+    f"| 11 | Raw rows stamped in UTC | **{q11_utc_rows:,}** |\n"
+    f"| 12 | Experiment: night orders/assigned user & lift | Free: **{free_rate:.4f}** \\| Control: **{ctrl_rate:.4f}** \\| Lift: **+{pct_lift:.2f}%** (95% CI: [{ci_low:.4f}, {ci_high:.4f}], p={p_val:.2e}) |\n\n"
+    "## M2: Night Unit Economics by City\n"
+    f"{BT}text\n{city_table}\n{BT}\n\n"
+    "## M4: Weekly Experiment Trend (Novelty Check)\n"
+    f"{BT}text\n{weekly_table}\n{BT}\n"
+)
 
-| # | Question | Answer |
-|---|---|---|
-| 1 | Delivered orders after cleaning (all 16 weeks) | **{q1_delivered:,}** |
-| 2 | Net GMV by city since launch (ranked) | {q2_str} |
-| 3 | Night order share since launch (%) | **{q3_night_share:.2f}%** ({n_night:,} / {n_total:,}) |
-| 4 | AOV (GMV) — Night vs Day | Night: **₹{q4_night_aov:,.2f}** \\| Day: **₹{q4_day_aov:,.2f}** |
-| 5 | On-time % — Night vs Day | Night: **{q5_night_ontime:.2f}%** \\| Day: **{q5_day_ontime:.2f}%** |
-| 6 | Contribution margin/order — Night vs Day | Night: **₹{q6_night_cm:,.2f}** \\| Day: **₹{q6_day_cm:,.2f}** |
-| 7 | City with most negative CM per night order | **{city_ue.iloc[0]['city']} (₹{city_ue.iloc[0]['cm_per_order']:,.2f}/order)** |
-| 8 | Night repeat rate (≥2 night orders) | **{q8_repeat_rate:.2f}%** ({int((night_cust_counts >= 2).sum()):,} / {len(night_cust_counts):,}) |
-| 9 | Refund rate (refunded GMV / GMV) | Night: **{q9_night_refund:.2f}%** \\| Day: **{q9_day_refund:.2f}%** |
-| 10 | Duplicate order rows removed | **{q10_dups_removed:,}** |
-| 11 | Raw rows stamped in UTC | **{q11_utc_rows:,}** |
-| 12 | Experiment: night orders/assigned user & lift | Free: **{free_rate:.4f}** \\| Control: **{ctrl_rate:.4f}** \\| Lift: **+{pct_lift:.2f}%** (95% CI: [{ci_low:.4f}, {ci_high:.4f}], p={p_val:.2e}) |
+with open("answers.md", "w", encoding="utf-8") as f:
+    f.write(md)
 
-## M2: Night Unit Economics by City
+print("Saved: answers.md, output/unit_economics_by_city.csv, output/experiment_weekly.csv")
+print("\n--- Quick Preview ---")
+print(city_table)
+print(f"\nExperiment Lift: +{pct_lift:.2f}% (t={t_stat:.2f}, p={p_val:.2e})")
